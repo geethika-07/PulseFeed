@@ -2,14 +2,13 @@ export default async function handler(req, res) {
   const { category = "technology" } = req.query;
   const NEWSDATA_KEY = process.env.NEWSDATA_API_KEY;
 
-  const CATEGORY_MAP = {
-    technology: "technology",
-    business: "business",
-    sports: "sports",
-    science: "science",
-    entertainment: "entertainment",
-    health: "health",
-  };
+ const CATEGORY_MAP = {
+  technology: "technology",
+  business: "business",
+  sports: "sports",
+  entertainment: "entertainment",
+  health: "health",
+};
 
   try {
     const cat = CATEGORY_MAP[category] || "technology";
