@@ -17,7 +17,7 @@ export default async function handler(req, res) {
     const response = await fetch(url);
     const data = await response.json();
 
-    const articles = data.results?.filter(a => a.title && a.image_url).map(a => ({
+    const articles = data.results?.filter(a => a.title && a.source_id === "toi").map(a => ({
       title: a.title,
       description: a.description || "",
       url: a.link,
