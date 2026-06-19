@@ -1,8 +1,5 @@
 import axios from "axios";
 
-const NEWS_API_KEY = "0d357f50a75f4202bf2d5d6199e18188";
-const GEMINI_API_KEY = "AIzaSyBb8RN6JHKXg0Ve2y6mRO3s3eBQ5VG4dssuvLb6QSvG_lJPYHgQ";
-
 const CATEGORIES = ["business", "technology", "science", "sports", "entertainment", "health"];
 
 const CATEGORY_COLORS = {
@@ -17,18 +14,16 @@ const CATEGORY_COLORS = {
 
 export { CATEGORIES, CATEGORY_COLORS };
 
-// Fetch news from NewsAPI via CORS proxy
-export async function searchNews(query, pageSize = 12) {
+export async function fetchNews(category = "technology", pageSize = 12, page = 1) {
   try {
-    const res = await axios.get(`/api/search?q=${encodeURIComponent(query)}`);
+    const res = await axios.get(`/api/news?category=${category}&pageSize=${pageSize}&page=${page}`);
     return res.data.articles || [];
   } catch (err) {
-    console.error("Search error:", err);
+    console.error("NewsAPI error:", err);
     return [];
   }
 }
 
-// Search news
 export async function searchNews(query, pageSize = 12) {
   try {
     const res = await axios.get(`/api/search?q=${encodeURIComponent(query)}&pageSize=${pageSize}`);
@@ -39,7 +34,6 @@ export async function searchNews(query, pageSize = 12) {
   }
 }
 
-// Summarize with Gemini
 export async function summarizeArticle(title, description, content) {
   try {
     const res = await axios.post("/api/summarize", { title, description, content });
