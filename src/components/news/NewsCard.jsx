@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { addBookmark, removeBookmark } from "../../utils/bookmarks";
 import { summarizeArticle, timeAgo, CATEGORY_COLORS } from "../../utils/api";
+import { downloadArticlePDF } from "../../utils/downloadPDF";
 
 export default function NewsCard({ article, category = "general", isBookmarked = false, onBookmarkChange }) {
   const { user } = useAuth();
@@ -9,6 +10,7 @@ export default function NewsCard({ article, category = "general", isBookmarked =
   const [summary, setSummary] = useState(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
+  const [pdfLoading, setPdfLoading] = useState(false);
 
   const colorClass = CATEGORY_COLORS[category] || CATEGORY_COLORS.general;
 
@@ -42,6 +44,14 @@ export default function NewsCard({ article, category = "general", isBookmarked =
     setLoadingSummary(false);
   };
 
+  const handleDownloadPDF = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setPdfLoading(true);
+    await downloadArticlePDF(article);
+    setPdfLoading(false);
+  };
+
   return (
     <article className="group bg-white rounded-xl overflow-hidden border border-ink-100 hover:border-ink-200 hover:shadow-md transition-all duration-200 flex flex-col animate-fade-in">
       {/* Image */}
@@ -60,7 +70,6 @@ export default function NewsCard({ article, category = "general", isBookmarked =
             </svg>
           </div>
         )}
-        {/* Category badge */}
         <span className={`absolute top-2 left-2 category-pill ${colorClass} backdrop-blur-sm`}>
           {category}
         </span>
@@ -105,20 +114,36 @@ export default function NewsCard({ article, category = "general", isBookmarked =
 
         {/* Actions */}
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-ink-50">
-          <button
-            onClick={handleSummarize}
-            className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors ${
-              summary
-                ? "text-pulse bg-pulse/10 hover:bg-pulse/20"
-                : "text-ink-500 hover:text-ink-900 hover:bg-ink-50"
-            }`}
-          >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            {loadingSummary ? "Summarizing…" : summary ? "Hide summary" : "AI Summary"}
-          </button>
+          {/* Left side — AI Summary + Download PDF */}
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleSummarize}
+              className={`flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors ${
+                summary
+                  ? "text-pulse bg-pulse/10 hover:bg-pulse/20"
+                  : "text-ink-500 hover:text-ink-900 hover:bg-ink-50"
+              }`}
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              {loadingSummary ? "Summarizing…" : summary ? "Hide summary" : "AI Summary"}
+            </button>
 
+            <button
+              onClick={handleDownloadPDF}
+              disabled={pdfLoading}
+              className="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg text-ink-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors disabled:opacity-50"
+              title="Download AI summary as PDF"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+              </svg>
+              {pdfLoading ? "Generating…" : "PDF"}
+            </button>
+          </div>
+
+          {/* Right side — Read + Bookmark */}
           <div className="flex items-center gap-1">
             <a
               href={article.url}

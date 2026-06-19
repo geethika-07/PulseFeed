@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const CATEGORIES = ["business", "technology", "science", "sports", "entertainment", "health"];
+const CATEGORIES = ["business", "technology", "sports", "entertainment", "health"];
 
 const CATEGORY_COLORS = {
   business: "bg-amber-100 text-amber-700",
