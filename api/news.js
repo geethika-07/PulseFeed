@@ -13,7 +13,7 @@ export default async function handler(req, res) {
 
   try {
     const cat = CATEGORY_MAP[category] || "technology";
-    const url = `https://newsdata.io/api/1/latest?apikey=${NEWSDATA_KEY}&country=in&language=en&category=${cat}&domain=timesofindia`;
+    const url = `https://newsdata.io/api/1/latest?apikey=${NEWSDATA_KEY}&country=in&language=en&category=${cat}&domainurl=news18.com`;
     const response = await fetch(url);
     const data = await response.json();
     res.status(200).json(data);
