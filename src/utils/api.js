@@ -18,12 +18,12 @@ const CATEGORY_COLORS = {
 export { CATEGORIES, CATEGORY_COLORS };
 
 // Fetch news from NewsAPI via CORS proxy
-export async function fetchNews(category = "technology", pageSize = 12, page = 1) {
+export async function searchNews(query, pageSize = 12) {
   try {
-    const res = await axios.get(`/api/news?category=${category}&pageSize=${pageSize}&page=${page}`);
+    const res = await axios.get(`/api/search?q=${encodeURIComponent(query)}`);
     return res.data.articles || [];
   } catch (err) {
-    console.error("NewsAPI error:", err);
+    console.error("Search error:", err);
     return [];
   }
 }

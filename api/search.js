@@ -3,22 +3,22 @@ export default async function handler(req, res) {
   const NEWSDATA_KEY = process.env.NEWSDATA_API_KEY;
 
   try {
-    const url = `https://newsdata.io/api/1/news?apikey=${NEWSDATA_KEY}&country=in&language=en&q=${encodeURIComponent(q)}`;
+    const url = `https://newsdata.io/api/1/latest?apikey=${NEWSDATA_KEY}&country=in&language=en&q=${encodeURIComponent(q)}&domainurl=news18.com`;
     const response = await fetch(url);
     const data = await response.json();
 
-    const articles = data.results?.filter(a => a.title && a.image_url).map(a => ({
+    const articles = (data.results || []).filter(a => a.title).map(a => ({
       title: a.title,
       description: a.description || "",
       url: a.link,
-      urlToImage: a.image_url,
+      urlToImage: a.image_url || "https://placehold.co/400x200?text=News18",
       publishedAt: a.pubDate,
-      source: { name: a.source_id },
+      source: { name: a.source_name || "News18" },
       content: a.content || a.description || "",
-    })) || [];
+    }));
 
     res.status(200).json({ articles });
   } catch (err) {
-    res.status(500).json({ error: "Failed to search news" });
+    res.status(500).json({ error: err.message });
   }
 }
