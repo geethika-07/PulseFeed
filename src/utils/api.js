@@ -31,7 +31,7 @@ export async function fetchNews(category = "technology", pageSize = 12, page = 1
 // Search news
 export async function searchNews(query, pageSize = 12) {
   try {
-    const res = await axios.get(`/api/news?q=${encodeURIComponent(query)}&pageSize=${pageSize}`);
+    const res = await axios.get(`/api/search?q=${encodeURIComponent(query)}&pageSize=${pageSize}`);
     return res.data.articles || [];
   } catch (err) {
     console.error("Search error:", err);
