@@ -17,12 +17,15 @@ export function AuthProvider({ children }) {
   }, []);
 
   const signInWithGoogle = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (err) {
-      console.error("Sign in error:", err.message);
-    }
-  };
+  try {
+    const result = await signInWithPopup(auth, googleProvider);
+    console.log("Sign in success:", result.user.email);
+  } catch (err) {
+    console.error("Sign in error code:", err.code);
+    console.error("Sign in error message:", err.message);
+    alert(`Sign in failed: ${err.code}`); // temporary
+  }
+};
 
   const logout = () => signOut(auth);
 
