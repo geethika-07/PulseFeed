@@ -9,6 +9,7 @@ export async function downloadArticlePDF(article) {
       title: article.title,
       description: article.description,
       content: article.content,
+      url: article.url,
     });
 
     console.log("PDF summary response:", res.data);
