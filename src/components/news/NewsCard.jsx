@@ -39,7 +39,7 @@ export default function NewsCard({ article, category = "general", isBookmarked =
     e.stopPropagation();
     if (summary) { setSummary(null); return; }
     setLoadingSummary(true);
-    const s = await summarizeArticle(article.title, article.description, article.content);
+    const s = await summarizeArticle(article.title, article.description, article.content,article.url);
     setSummary(s);
     setLoadingSummary(false);
   };

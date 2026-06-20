@@ -36,7 +36,7 @@ export async function searchNews(query, pageSize = 12) {
 
 export async function summarizeArticle(title, description, content) {
   try {
-    const res = await axios.post("/api/summarize", { title, description, content });
+    const res = await axios.post("/api/summarize", { title, description, content,article });
     return res.data.summary || description;
   } catch (err) {
     console.error("Gemini error:", err);
