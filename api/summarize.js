@@ -4,6 +4,8 @@ export default async function handler(req, res) {
   const { title, description, content } = req.body;
   const CLAUDE_KEY = process.env.ANTHROPIC_API_KEY;
 
+  console.log("ANTHROPIC_API_KEY exists:", !!CLAUDE_KEY);
+
   try {
     const response = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -28,9 +30,11 @@ Return only the 5 bullet points, nothing else.`
       })
     });
     const data = await response.json();
+    console.log("Claude response:", JSON.stringify(data)); // ← logs full response
     const summary = data.content?.[0]?.text || "Summary unavailable.";
     res.status(200).json({ summary });
   } catch (err) {
+    console.error("Error:", err.message);
     res.status(500).json({ error: err.message });
   }
 }
