@@ -24,7 +24,7 @@ export default function Footer() {
           </nav>
         </div>
         <div className="border-t border-ink-100 mt-8 pt-5 text-xs text-ink-400 flex flex-col sm:flex-row justify-between gap-2">
-          <span>News powered by NewsAPI · Summaries by Gemini 1.5 Flash</span>
+          <span>News powered by NewsData.io · Summaries by Groq AI (LLaMA 3.1)</span>
           <span>© {new Date().getFullYear()} PulseFeed</span>
         </div>
       </div>
