@@ -72,7 +72,7 @@ Content: ${articleText}
 
 Write only the paragraphs.`
 
-    : `Summarize this news article in exactly 4-5 lines. Be concise, clear and factual. Only use information from the provided text. Do not use bullet points or headings.
+    : `Summarize this news article in exactly 3-4 lines. Be concise, clear and factual. Only use information from the provided text. Do not use bullet points or headings.
 
 Title: ${title}
 Description: ${description}
