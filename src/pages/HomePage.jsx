@@ -20,6 +20,7 @@ export default function HomePage() {
 
   useEffect(() => {
     setLoading(true);
+    // NEW ✅
     fetchNews("technology").then(({ articles: data }) => {
       setArticles(data);
       setLoading(false);

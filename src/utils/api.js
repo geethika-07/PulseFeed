@@ -14,19 +14,24 @@ const CATEGORY_COLORS = {
 
 export { CATEGORIES, CATEGORY_COLORS };
 
-export async function fetchNews(category = "technology", pageSize = 12, page = 1) {
+export async function fetchNews(category = "technology", nextPageToken = null) {
   try {
-    const res = await axios.get(`/api/news?category=${category}&pageSize=${pageSize}&page=${page}`);
-    return res.data.articles || [];
+    let url = `/api/news?category=${category}`;
+    if (nextPageToken) url += `&nextPage=${nextPageToken}`;
+    const res = await axios.get(url);
+    return {
+      articles: res.data.articles || [],
+      nextPage: res.data.nextPage || null,
+    };
   } catch (err) {
     console.error("NewsAPI error:", err);
-    return [];
+    return { articles: [], nextPage: null };
   }
 }
 
-export async function searchNews(query, pageSize = 12) {
+export async function searchNews(query) {
   try {
-    const res = await axios.get(`/api/search?q=${encodeURIComponent(query)}&pageSize=${pageSize}`);
+    const res = await axios.get(`/api/search?q=${encodeURIComponent(query)}`);
     return res.data.articles || [];
   } catch (err) {
     console.error("Search error:", err);
@@ -34,12 +39,12 @@ export async function searchNews(query, pageSize = 12) {
   }
 }
 
-export async function summarizeArticle(title, description, content) {
+export async function summarizeArticle(title, description, content, url) {
   try {
-    const res = await axios.post("/api/summarize", { title, description, content,article });
+    const res = await axios.post("/api/summarize", { title, description, content, url });
     return res.data.summary || description;
   } catch (err) {
-    console.error("Gemini error:", err);
+    console.error("Summarize error:", err);
     return description || "Summary unavailable.";
   }
 }
