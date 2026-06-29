@@ -6,8 +6,12 @@ import SkeletonCard from "../components/ui/SkeletonCard";
 import { fetchNews, CATEGORIES } from "../utils/api";
 
 const CATEGORY_ICONS = {
-  business: "💼", technology: "💻", science: "🔬",
-  sports: "⚡", entertainment: "🎬", health: "❤️",
+  business: "💼",
+  technology: "💻",
+  science: "🔬",
+  sports: "⚡",
+  entertainment: "🎬",
+  health: "❤",
 };
 
 export default function HomePage() {
@@ -16,7 +20,7 @@ export default function HomePage() {
 
   useEffect(() => {
     setLoading(true);
-    fetchNews("technology", 10).then((data) => {
+    fetchNews("technology").then(({ articles: data }) => {
       setArticles(data);
       setLoading(false);
     });
