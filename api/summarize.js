@@ -13,25 +13,27 @@ const db = getFirestore();
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
 
-  const { title, description, content, url } = req.body;
+  const { title, description, content, url, isPDF = false } = req.body;
   const GROQ_KEY = process.env.GROQ_API_KEY;
 
   if (!GROQ_KEY) {
     return res.status(500).json({ error: "GROQ_API_KEY not set" });
   }
 
-  // ── Create cache key from article URL ──
-  const cacheKey = url ? url.replace(/[^a-zA-Z0-9]/g, "_").slice(0, 500) : null;
+  // ── Create cache key from article URL + type ──
+  const cacheKey = url
+    ? `${isPDF ? "pdf" : "card"}_${url.replace(/[^a-zA-Z0-9]/g, "_").slice(0, 480)}`
+    : null;
 
   // ── Check Firestore cache first ──
   if (cacheKey) {
     try {
       const cached = await db.collection("summaries").doc(cacheKey).get();
       if (cached.exists) {
-        console.log("Cache HIT for:", url);
+        console.log("Cache HIT for:", cacheKey);
         return res.status(200).json({ summary: cached.data().summary, cached: true });
       }
-      console.log("Cache MISS for:", url);
+      console.log("Cache MISS for:", cacheKey);
     } catch (err) {
       console.error("Cache read error:", err.message);
     }
@@ -60,6 +62,24 @@ export default async function handler(req, res) {
   if (!articleText && description) articleText = description;
   if (!articleText) articleText = title;
 
+  // ── Build prompt based on type ──
+  const prompt = isPDF
+    ? `You are a professional news analyst. Based strictly only on the information provided below, write the best possible summary you can. If there is enough content, write 4-5 detailed paragraphs (300-400 words) covering background, main event, key details, implications and conclusion. If the content is limited, write 2-3 solid paragraphs using only what is available. Never invent, assume, or add facts not present in the provided text. Write in clear journalistic style, no headings or bullet points.
+
+Title: ${title}
+Description: ${description}
+Content: ${articleText}
+
+Write only the paragraphs.`
+
+    : `Summarize this news article in exactly 4-5 lines. Be concise, clear and factual. Only use information from the provided text. Do not use bullet points or headings.
+
+Title: ${title}
+Description: ${description}
+Content: ${articleText}
+
+Write only 5-6 lines, nothing else.`;
+
   // ── Call Groq ──
   try {
     const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -70,19 +90,8 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "llama-3.1-8b-instant",
-        max_tokens: 2048,
-        messages: [
-          {
-            role: "user",
-            content: `You are a professional news analyst. Based strictly only on the information provided below, write the best possible summary you can. If there is enough content, write 4-5 detailed paragraphs (300-400 words) covering background, main event, key details, implications and conclusion. If the content is limited, write 2-3 solid paragraphs using only what is available. Never invent, assume, or add facts not present in the provided text. Write in clear journalistic style, no headings or bullet points.
-
-Title: ${title}
-Description: ${description}
-Content: ${articleText}
-
-Write only the paragraphs.`,
-          },
-        ],
+        max_tokens: isPDF ? 2048 : 300,
+        messages: [{ role: "user", content: prompt }],
       }),
     });
 
@@ -101,9 +110,10 @@ Write only the paragraphs.`,
           summary,
           url,
           title,
+          isPDF,
           createdAt: new Date().toISOString(),
         });
-        console.log("Cached summary for:", url);
+        console.log("Cached summary for:", cacheKey);
       } catch (err) {
         console.error("Cache write error:", err.message);
       }
