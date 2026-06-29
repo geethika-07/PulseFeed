@@ -74,11 +74,18 @@ export async function downloadArticlePDF(article) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(10);
   doc.setTextColor(35, 35, 35);
-
-  const paragraphs = summary
-    .split("\n")
-    .map((p) => p.trim())
-    .filter((p) => p.length > 0);
+  
+const paragraphs = summary
+  .split("\n")
+  .map((p) => p.trim()
+    .replace(/[\u2018\u2019]/g, "'")  // smart single quotes
+    .replace(/[\u201C\u201D]/g, '"')  // smart double quotes
+    .replace(/\u2013/g, '-')          // en dash
+    .replace(/\u2014/g, '-')          // em dash
+    .replace(/\u2026/g, '...')        // ellipsis
+    .replace(/[^\x00-\x7F]/g, '')    // remove any other non-ASCII
+  )
+  .filter((p) => p.length > 0);
 
   paragraphs.forEach((para) => {
     const lines = doc.splitTextToSize(para, maxWidth);
