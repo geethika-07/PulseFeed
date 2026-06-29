@@ -18,29 +18,32 @@ export default function CategoryPage() {
   const { category } = useParams();
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [nextPage, setNextPage] = useState(null);
+  const [hasMore, setHasMore] = useState(true);
 
-  const loadArticles = useCallback(async (pageNum = 1, append = false) => {
-    if (pageNum === 1) setLoading(true);
+  const loadArticles = useCallback(async (nextPageToken = null, append = false) => {
+    if (!append) setLoading(true);
     else setLoadingMore(true);
 
-    const data = await fetchNews(category, 9, pageNum);
-    setArticles((prev) => append ? [...prev, ...data] : data);
+    const { articles: data, nextPage: newNextPage } = await fetchNews(category, nextPageToken);
+
+    setArticles(prev => append ? [...prev, ...data] : data);
+    setNextPage(newNextPage);
+    setHasMore(!!newNextPage);
     setLoading(false);
     setLoadingMore(false);
   }, [category]);
 
   useEffect(() => {
-    setPage(1);
     setArticles([]);
-    loadArticles(1, false);
+    setNextPage(null);
+    setHasMore(true);
+    loadArticles(null, false);
   }, [category, loadArticles]);
 
   const loadMore = () => {
-    const next = page + 1;
-    setPage(next);
-    loadArticles(next, true);
+    if (nextPage) loadArticles(nextPage, true);
   };
 
   const hero = articles[0];
@@ -73,14 +76,14 @@ export default function CategoryPage() {
       </div>
 
       {/* Load more */}
-      {!loading && articles.length > 0 && (
+      {!loading && hasMore && articles.length > 0 && (
         <div className="flex justify-center mt-10">
           <button
             onClick={loadMore}
             disabled={loadingMore}
             className="px-6 py-2.5 bg-white border border-ink-200 text-ink-700 rounded-xl text-sm font-semibold hover:border-signal hover:text-signal transition-colors disabled:opacity-50"
           >
-            {loadingMore ? "Loading…" : "Load more"}
+            {loadingMore ? "Loading..." : "Load more"}
           </button>
         </div>
       )}
