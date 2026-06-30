@@ -56,3 +56,52 @@ PulseFeed aggregates live news from News18 across five categories — Business, 
 ---
 
 ## Architecture
+
+```
+Frontend (React)
+        │
+        ▼
+Vercel Serverless API
+  ├── /api/news       → NewsData.io (category feed + pagination)
+  ├── /api/search      → NewsData.io (search)
+  └── /api/summarize   → Firestore cache check
+                          → Jina AI Reader (full article)
+                          → Groq LLaMA 3.1 (summarization)
+                          → Firestore cache write
+        │
+        ▼
+Firebase (Auth + Firestore)
+```
+
+---
+
+## Key Engineering Decisions
+
+- **Caching layer:** Summaries are cached in Firestore keyed by article URL and summary type (card vs. PDF), avoiding redundant LLM calls for repeat views.
+- **Fallback content pipeline:** If full-article extraction via Jina fails (paywalled or blocked sites), the system falls back to the API-provided content, then description, then title — ensuring summaries are always generated from the best available text.
+- **Image quality filtering:** Articles with generic, non-specific thumbnail images are filtered out in favor of a clean placeholder, keeping the feed visually consistent.
+- **Rate limiting:** Each API route enforces IP-based request limits to protect against abuse of the AI and news APIs.
+
+---
+
+## Getting Started
+
+```bash
+git clone https://github.com/geethika-07/PulseFeed.git
+cd PulseFeed/intern-proj-frontend
+npm install
+npm run dev
+```
+
+Create a `.env.local` file with:
+
+```
+NEWSDATA_API_KEY=your_newsdata_key
+GROQ_API_KEY=your_groq_key
+FIREBASE_SERVICE_ACCOUNT=your_firebase_admin_json
+```
+
+
+
+
+
