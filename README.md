@@ -75,7 +75,7 @@ Firebase (Auth + Firestore)
 
 ---
 
-## Key Engineering Decisions
+## Key Features
 
 - **Caching layer:** Summaries are cached in Firestore keyed by article URL and summary type (card vs. PDF), avoiding redundant LLM calls for repeat views.
 - **Fallback content pipeline:** If full-article extraction via Jina fails (paywalled or blocked sites), the system falls back to the API-provided content, then description, then title — ensuring summaries are always generated from the best available text.
