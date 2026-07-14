@@ -2,7 +2,7 @@
 
 A full-stack AI-powered news aggregation platform that delivers real-time news with intelligent summarization, PDF reports, and personalized bookmarking.
 
-🔗 **Live Demo:** [https://pulse-feed-sable.vercel.app](https://pulse-feed-sable.vercel.app)
+
 
 ![Tech Stack](https://img.shields.io/badge/React-19-blue) ![Vite](https://img.shields.io/badge/Vite-5-purple) ![Firebase](https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-orange) ![Groq](https://img.shields.io/badge/AI-Groq%20LLaMA%203.1-green) ![Vercel](https://img.shields.io/badge/Deployed-Vercel-black)
 
