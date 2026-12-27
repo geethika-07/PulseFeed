@@ -89,8 +89,9 @@ Write only 5-6 lines, nothing else.`;
         Authorization: `Bearer ${GROQ_KEY}`,
       },
       body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
-        max_tokens: isPDF ? 2048 : 300,
+        model: "openai/gpt-oss-20b",
+        reasoning_effort: "low",
+        max_tokens: isPDF ? 2048 : 1000,
         messages: [{ role: "user", content: prompt }],
       }),
     });
