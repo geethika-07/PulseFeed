@@ -1,4 +1,6 @@
+import { isRateLimited } from "./_rateLimit.js";
 export default async function handler(req, res) {
+  if (isRateLimited(req, res, "search", 20)) return; 
   const { q } = req.query;
   const NEWSDATA_KEY = process.env.NEWSDATA_API_KEY;
 

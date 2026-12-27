@@ -1,3 +1,4 @@
+import { isRateLimited } from "./_rateLimit.js";
 import { initializeApp, cert, getApps } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
@@ -12,7 +13,7 @@ const db = getFirestore();
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).end();
-
+  if (isRateLimited(req, res, "summarize", 10)) return; 
   const { title, description, content, url, isPDF = false } = req.body;
   const GROQ_KEY = process.env.GROQ_API_KEY;
 
