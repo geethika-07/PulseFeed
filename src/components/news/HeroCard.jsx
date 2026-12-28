@@ -10,7 +10,7 @@ export default function HeroCard({ article, category }) {
   const handleSummarize = async () => {
     if (summary) { setSummary(null); return; }
     setLoading(true);
-    const s = await summarizeArticle(article.title, article.description, article.content);
+    const s = await summarizeArticle(article.title, article.description, article.content, article.url);
     setSummary(s);
     setLoading(false);
   };
