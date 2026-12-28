@@ -40,12 +40,13 @@ export async function searchNews(query) {
 }
 
 export async function summarizeArticle(title, description, content, url) {
+  const failed = "Summary unavailable right now. Please try again later.";
   try {
     const res = await axios.post("/api/summarize", { title, description, content, url });
-    return res.data.summary || description;
+    return res.data.summary || failed;
   } catch (err) {
     console.error("Summarize error:", err);
-    return description || "Summary unavailable.";
+    return failed;
   }
 }
 

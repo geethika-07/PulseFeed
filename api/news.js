@@ -21,7 +21,10 @@ export default async function handler(req, res) {
 
     const response = await fetch(url);
     const data = await response.json();
-
+    if (!response.ok || data.status === "error") {
+  console.error("NewsData error:", data.results?.message || response.status);
+  return res.status(502).json({ error: "News service is unavailable" });
+  }
     const genericPatterns = [
       "Default_Image",
       "default_image",
