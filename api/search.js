@@ -8,33 +8,56 @@ const TOPICS = {
   health: "health", medical: "health",
 };
 
-async function getNews(filter) {
-  const url = `https://newsdata.io/api/1/latest?apikey=${process.env.NEWSDATA_API_KEY}&country=in&language=en&${filter}&domainurl=news18.com`;
-  const response = await fetch(url);
-  const data = await response.json();
-  if (!response.ok || data.status === "error") {
-    throw new Error(data.results?.message || `NewsData ${response.status}`);
-  }
-  return data.results || [];
+const RELATED = {
+  pollution: ["pollution", "air quality", "smog", "AQI"],
+  covid: ["covid", "coronavirus"],
+  "covid 19": ["covid", "coronavirus"],
+  "covid-19": ["covid", "coronavirus"],
+};
+
+// True if every word of the term appears as a whole word
+function matches(text, term) {
+  return term.toLowerCase().split(/\s+/).every(word => {
+    const safe = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`(^|\\W)${safe}s?($|\\W)`, "i").test(text || "");
+  });
+}
+
+// Headline matches count more than description matches
+function score(article, terms) {
+  if (terms.some(t => matches(article.title, t))) return 2;
+  if (terms.some(t => matches(article.description, t))) return 1;
+  return 0;
 }
 
 export default async function handler(req, res) {
   if (isRateLimited(req, res, "search", 20)) return;
 
-  const q = String(req.query.q || "").trim().toLowerCase();
+  const q = String(req.query.q || "").trim().toLowerCase().slice(0, 60);
   if (!q) return res.status(400).json({ error: "Search term is required" });
 
+  const terms = RELATED[q] || [q];
+  const filter = TOPICS[q]
+    ? `category=${TOPICS[q]}`
+    : `q=${encodeURIComponent(terms.map(t => `"${t}"`).join(" OR "))}`;
+
   try {
-    let results;
-    if (TOPICS[q]) {
-      results = await getNews(`category=${TOPICS[q]}`);
-    } else {
-      const term = encodeURIComponent(q);
-      results = await getNews(`qInTitle=${term}`);
-      if (results.length === 0) results = await getNews(`q=${term}`);
+    const url = `https://newsdata.io/api/1/latest?apikey=${process.env.NEWSDATA_API_KEY}&country=in&language=en&${filter}&domainurl=news18.com`;
+    const response = await fetch(url);
+    const data = await response.json();
+    if (!response.ok || data.status === "error") {
+      throw new Error(data.results?.message || `NewsData ${response.status}`);
     }
 
-    const articles = results.filter(a => a.title).map(a => ({
+    let results = (data.results || []).filter(a => a.title);
+    if (!TOPICS[q]) {
+      results = results
+        .map(a => ({ ...a, score: score(a, terms) }))
+        .filter(a => a.score > 0)
+        .sort((a, b) => b.score - a.score);
+    }
+
+    const articles = results.map(a => ({
       title: a.title,
       description: a.description || "",
       url: a.link,
