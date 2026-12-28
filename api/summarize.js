@@ -25,15 +25,37 @@ function parseArticleUrl(value) {
 }
 
 async function fetchFullArticle(url) {
+  // 1. Try Jina
   try {
     const r = await fetch(`https://r.jina.ai/${url}`, {
       headers: { Accept: "text/plain" },
+      signal: AbortSignal.timeout(6000),
     });
-    if (!r.ok) return null;
     const text = (await r.text()).replace(/\s+/g, " ").trim();
-    return text.length > 200 ? text.slice(0, 4000) : null;
+    if (r.ok && text.length > 200) return text.slice(0, 4000);
+    console.error("Jina failed:", r.status);
   } catch (err) {
     console.error("Jina fetch error:", err.message);
+  }
+
+  // 2. Try the News18 page directly
+  try {
+    const r = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; PulseFeed/1.0)" },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!r.ok) {
+      console.error("News18 fetch failed:", r.status);
+      return null;
+    }
+    const html = await r.text();
+    const paragraphs = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)]
+      .map(m => m[1].replace(/<[^>]+>/g, "").trim())
+      .filter(p => p.length > 60);
+    const text = paragraphs.join(" ");
+    return text.length > 200 ? text.slice(0, 4000) : null;
+  } catch (err) {
+    console.error("News18 fetch error:", err.message);
     return null;
   }
 }
