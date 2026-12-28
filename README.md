@@ -1,4 +1,7 @@
 # PulseFeed — AI News Platform
+## 🚀 [Live Demo → pulse-feed-sable.vercel.app](https://pulse-feed-sable.vercel.app)
+
+> ✨ Try it: browse the news, get AI summaries, and download PDF reports.
 
 A full-stack AI-powered news aggregation platform that delivers real-time news with intelligent summarization, PDF reports, and personalized bookmarking.
 
